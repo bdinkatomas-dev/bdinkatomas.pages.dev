@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>arch-iwlwifi-5ghz-hotspot-unlock — Unlock 5 GHz Wi-Fi 6 AP on Arch Linux</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --border: #30363d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #1793d1; /* Arch Linux Blue */
+      --accent-hover: #2ea8e6;
+      --green: #3fb950;
+      --code-bg: #090c10;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 2rem 1rem;
+    }
+
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    header {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 2rem;
+      margin-bottom: 2.5rem;
+    }
+
+    .badge {
+      display: inline-block;
+      background: rgba(23, 147, 209, 0.15);
+      color: var(--accent);
+      border: 1px solid rgba(23, 147, 209, 0.4);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.2rem 0.65rem;
+      border-radius: 999px;
+      margin-bottom: 1rem;
+      letter-spacing: 0.03em;
+    }
+
+    h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.75rem;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 1.08rem;
+      max-width: 640px;
+    }
+
+    .actions {
+      display: flex;
+      gap: 0.75rem;
+      margin-top: 1.5rem;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.6rem 1.15rem;
+      border-radius: 6px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: 0.15s ease;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border: 1px solid var(--accent);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--muted);
+    }
+
+    section {
+      margin-bottom: 2.5rem;
+    }
+
+    h2 {
+      font-size: 1.25rem;
+      margin-bottom: 0.9rem;
+      color: var(--text);
+    }
+
+    p {
+      color: var(--muted);
+      margin-bottom: 1rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.15rem;
+    }
+
+    .card h3 {
+      font-size: 0.98rem;
+      margin-bottom: 0.4rem;
+      color: var(--text);
+    }
+
+    .card p {
+      font-size: 0.88rem;
+      margin: 0;
+    }
+
+    .code-block {
+      position: relative;
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem 1.2rem;
+      font-family: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.86rem;
+      overflow-x: auto;
+      color: #c9d1d9;
+    }
+
+    .copy-btn {
+      position: absolute;
+      top: 0.65rem;
+      right: 0.65rem;
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 0.25rem 0.6rem;
+      font-size: 0.75rem;
+      cursor: pointer;
+    }
+
+    .copy-btn:hover {
+      color: var(--text);
+      border-color: var(--muted);
+    }
+
+    .ok {
+      color: var(--green);
+      font-weight: 600;
+    }
+
+    .err {
+      color: #f85149;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding-top: 1.5rem;
+      margin-top: 3rem;
+      font-size: 0.84rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    footer a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="badge">ARCH LINUX • KERNEL 6.x–7.x+ • IWLWIFI</div>
+      <h1>5 GHz Wi-Fi 6 Hotspot Unlock</h1>
+      <p class="subtitle">
+        Automated script and Pacman hook that removes <code>NO_IR</code> and <code>IR-CONCURRENT</code> regulatory locks on self-managed Intel Wi-Fi cards (AX200 / AX201 / AX203 / AX210 / AX211).
+      </p>
+      <div class="actions">
+        <a href="#install" class="btn btn-primary">Quick Install</a>
+        <a id="repo-link" href="https://github.com" target="_blank" rel="noopener" class="btn btn-secondary">View on GitHub</a>
+      </div>
+    </header>
+
+    <section>
+      <h2>The Problem</h2>
+      <p>
+        Modern Linux kernels enforce firmware-level self-managed regulatory locks (<code>NL80211_RRF_NO_IR</code> &amp; <code>IR-CONCURRENT</code>) on Intel Wi-Fi adapters, blocking 5 GHz Access Point / hotspot creation even when 5 GHz works out of the box on Windows:
+      </p>
+      <div class="code-block">
+        <span class="err">ERROR: Your adapter can not transmit to channel 44, frequency band 5GHz.</span>
+      </div>
+    </section>
+
+    <section>
+      <h2>How It Works</h2>
+      <div class="grid">
+        <div class="card">
+          <h3>Exact Kernel Match</h3>
+          <p>Fetches matching <code>iwlwifi</code> driver sources directly from <code>kernel.org</code> for your installed kernel.</p>
+        </div>
+        <div class="card">
+          <h3>Full 5 GHz AP Unlock</h3>
+          <p>Strips <code>NO_IR</code> &amp; <code>IR_CONCURRENT</code> flags and sets <code>lar_enabled = false</code> across the driver.</p>
+        </div>
+        <div class="card">
+          <h3>Auto-Rebuild Hook</h3>
+          <p>Includes a Pacman hook that automatically rebuilds and signs the driver after every <code>pacman -Syu</code> kernel upgrade.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="install">
+      <h2>Quick Installation</h2>
+      <p>Clone your repository, run the installer, and reboot once:</p>
+      <div class="code-block">
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+<pre id="install-cmd">git clone &lt;YOUR_REPO_URL&gt;
+cd arch-iwlwifi-5ghz-hotspot-unlock
+./install.sh
+sudo reboot</pre>
+      </div>
+    </section>
+
+    <section>
+      <h2>Verification</h2>
+      <p>After rebooting, verify that <code>(no IR)</code> is gone from standard 5 GHz channels (36–48):</p>
+      <div class="code-block">
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+<pre>$ iw list | grep -A 4 "5180.0 MHz"
+  * 5180.0 MHz [36] (22.0 dBm)  <span class="ok">← Unlocked</span>
+  * 5200.0 MHz [40] (22.0 dBm)  <span class="ok">← Unlocked</span>
+  * 5220.0 MHz [44] (22.0 dBm)  <span class="ok">← Unlocked</span>
+  * 5240.0 MHz [48] (22.0 dBm)  <span class="ok">← Unlocked</span></pre>
+      </div>
+    </section>
+
+    <footer>
+      <span>Released under The Unlicense (Public Domain)</span>
+      <span>Use indoor non-DFS channels (36–48) according to local regulations.</span>
+    </footer>
+  </div>
+
+  <script>
+    // Automaticky doplní adresu repozitáře, pokud stránka běží na GitHub Pages
+    (function () {
+      const host = window.location.hostname;
+      const path = window.location.pathname.split('/').filter(Boolean);
+      if (host.endsWith('.github.io') && path.length > 0) {
+        const user = host.replace('.github.io', '');
+        const repo = path[0];
+        const repoUrl = `https://github.com{user}/${repo}`;
+        document.getElementById('repo-link').href = repoUrl;
+        const cmdEl = document.getElementById('install-cmd');
+        cmdEl.textContent = cmdEl.textContent.replace('<YOUR_REPO_URL>', `${repoUrl}.git`);
+      }
+    })();
+
+    function copyCode(btn) {
+      const text = btn.nextElementSibling.innerText;
+      navigator.clipboard.writeText(text).then(() => {
+        const orig = btn.textContent;
+        btn.textContent = 'Copied!';
+        setTimeout(() => (btn.textContent = orig), 1500);
+      });
+    }
+  </script>
+</body>
+</html>
